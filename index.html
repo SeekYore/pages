@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7ff">
+  <meta name="description" content="SeekYore 互动实验室：物析 PhysBoard 物理交互演示与解题工具、化学消消乐离子共存实验室。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%232463eb'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='white' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='4' fill='white'/%3E%3C/svg%3E">
+  <title>SeekYore · 互动实验室</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #14203a;
+      --muted: #5d6b86;
+      --line: rgba(20, 32, 58, .10);
+      --blue: #2463eb;
+      --violet: #6553dc;
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background:
+        radial-gradient(900px 560px at 12% -8%, rgba(83, 145, 255, .20), transparent 64%),
+        radial-gradient(760px 540px at 92% 8%, rgba(141, 233, 206, .27), transparent 66%),
+        radial-gradient(720px 600px at 52% 118%, rgba(200, 186, 255, .28), transparent 67%),
+        #f7f9ff;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(40, 62, 108, .16) .7px, transparent .7px);
+      background-size: 22px 22px;
+      mask-image: linear-gradient(to bottom, black, transparent 82%);
+    }
+    a { color: inherit; }
+    .shell { width: min(1120px, 92vw); margin: 0 auto; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 26px 0;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: .2px;
+      text-decoration: none;
+    }
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      color: #fff;
+      border-radius: 12px;
+      background: linear-gradient(140deg, #2463eb, #6553dc 62%, #38a89d);
+      box-shadow: 0 8px 20px rgba(55, 82, 199, .24);
+    }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .top-note {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .06em;
+    }
+    main { padding: 48px 0 26px; }
+    .hero { max-width: 760px; margin-bottom: 40px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 20px;
+      padding: 7px 12px;
+      color: #314a85;
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      border: 1px solid rgba(70, 106, 190, .17);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .64);
+      backdrop-filter: blur(10px);
+    }
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #25a68d;
+      box-shadow: 0 0 0 4px rgba(37, 166, 141, .12);
+    }
+    h1 {
+      margin: 0 0 20px;
+      font-size: clamp(42px, 7vw, 76px);
+      line-height: 1.07;
+      letter-spacing: -.055em;
+      font-weight: 850;
+    }
+    h1 span {
+      background: linear-gradient(100deg, #2463eb 8%, #6553dc 48%, #138b8b 95%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .lead {
+      max-width: 640px;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(16px, 2.2vw, 19px);
+      line-height: 1.85;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .card {
+      position: relative;
+      display: flex;
+      min-height: 370px;
+      flex-direction: column;
+      overflow: hidden;
+      padding: clamp(26px, 3.5vw, 36px);
+      text-decoration: none;
+      border: 1px solid rgba(20, 32, 58, .09);
+      border-radius: 30px;
+      box-shadow: 0 22px 55px rgba(36, 54, 100, .09), inset 0 1px rgba(255, 255, 255, .75);
+      isolation: isolate;
+      transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    }
+    .card::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      right: -95px;
+      bottom: -125px;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      border: 1px solid var(--accent-soft);
+      box-shadow: 0 0 0 30px rgba(255, 255, 255, .18), 0 0 0 32px var(--accent-soft), 0 0 0 67px rgba(255, 255, 255, .16), 0 0 0 69px var(--accent-soft);
+      opacity: .8;
+    }
+    .card.physics {
+      --accent: #2463eb;
+      --accent-soft: rgba(36, 99, 235, .14);
+      --chip: rgba(36, 99, 235, .10);
+      background: linear-gradient(145deg, #fff 24%, #edf4ff 100%);
+    }
+    .card.chemistry {
+      --accent: #6553dc;
+      --accent-soft: rgba(101, 83, 220, .14);
+      --chip: rgba(101, 83, 220, .10);
+      background: linear-gradient(145deg, #fff 24%, #f2eeff 100%);
+    }
+    .card:hover, .card:focus-visible {
+      transform: translateY(-6px);
+      border-color: var(--accent-soft);
+      box-shadow: 0 30px 65px rgba(36, 54, 100, .15), inset 0 1px rgba(255, 255, 255, .75);
+      outline: none;
+    }
+    .card:focus-visible { box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--accent), 0 30px 65px rgba(36, 54, 100, .15); }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+    .icon {
+      display: grid;
+      width: 62px;
+      height: 62px;
+      place-items: center;
+      color: #fff;
+      border-radius: 19px;
+      background: var(--accent);
+      box-shadow: 0 12px 26px var(--accent-soft);
+    }
+    .icon svg { width: 32px; height: 32px; }
+    .tag {
+      margin-top: 5px;
+      padding: 7px 12px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .08em;
+      border: 1px solid var(--accent-soft);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .58);
+    }
+    h2 {
+      margin: 28px 0 12px;
+      font-size: clamp(28px, 3.4vw, 38px);
+      line-height: 1.22;
+      letter-spacing: -.035em;
+    }
+    .sub { margin: 0 0 13px; color: var(--accent); font-size: 12px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    .desc { max-width: 440px; margin: 0 0 24px; color: #53617b; font-size: 15px; line-height: 1.85; }
+    .go {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      gap: 10px;
+      margin-top: auto;
+      color: #fff;
+      padding: 12px 19px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 14px;
+      background: var(--accent);
+      box-shadow: 0 10px 23px var(--accent-soft);
+    }
+    .go svg { width: 17px; height: 17px; transition: transform .25s ease; }
+    .card:hover .go svg, .card:focus-visible .go svg { transform: translateX(4px); }
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 26px;
+      padding-bottom: 28px;
+      color: #768299;
+      font-size: 13px;
+    }
+    .footer-mark { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; color: #52617d; }
+    .footer-mark::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #38a89d; }
+    @media (max-width: 760px) {
+      header { padding: 20px 0; }
+      .top-note { display: none; }
+      main { padding-top: 42px; }
+      .hero { margin-bottom: 34px; }
+      .cards { grid-template-columns: 1fr; gap: 18px; }
+      .card { min-height: 350px; border-radius: 25px; }
+      footer { flex-direction: column; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="./" aria-label="SeekYore 互动实验室首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5h5.5v5.5H5zM13.5 13H19v5.5h-5.5z"/><path d="M10.5 8.25h3.25a2 2 0 0 1 2 2V13M13.5 15.75h-3.25a2 2 0 0 1-2-2V10.5"/></svg>
+        </span>
+        SeekYore
+      </a>
+      <span class="top-note">INTERACTIVE LAB · 互动实验室</span>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <p class="eyebrow">Learn by playing</p>
+        <h1 id="page-title">把知识，<span>玩明白。</span></h1>
+        <p class="lead">两个打开就能用的学科互动实验：在物理沙盒里看见公式如何运动，在离子实验室里把化学规则变成一场游戏。</p>
+      </section>
+
+      <section class="cards" aria-label="互动实验">
+        <a class="card physics" href="physboard_1.html">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 25h24"/><path d="M16 4v6"/><path d="M16 10 8.5 25"/> <circle cx="24" cy="18.5" r="4.5"/><path d="M20 25h8"/><path d="M8.5 18h4M13.2 12.7l2.8 2M10.7 23.6l3.1 1.3"/></svg>
+            </span>
+            <span class="tag">物理 · 交互沙盒</span>
+          </div>
+          <h2>物析 · PhysBoard</h2>
+          <p class="sub">Physics, made visible</p>
+          <p class="desc">物理交互演示与解题工具。拖一拖、改一改，让受力、运动与公式在可操作的场景里对应起来。</p>
+          <span class="go">打开物理实验室
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+          </span>
+        </a>
+
+        <a class="card chemistry" href="chemical-bingo.html">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4h8M13 4v8l-6.5 11a3 3 0 0 0 2.6 4.5h13.8a3 3 0 0 0 2.6-4.5L19 12V4"/><path d="M9.5 20h13"/><circle cx="15" cy="24" r="1"/><circle cx="20" cy="17" r="1"/><circle cx="12" cy="15" r=".8"/></svg>
+            </span>
+            <span class="tag">化学 · 离子共存</span>
+          </div>
+          <h2>化学消消乐</h2>
+          <p class="sub">Ion coexistence lab</p>
+          <p class="desc">把离子共存规则变成轻松的游戏。在一次次配对与消除里，认识常见离子之间能否和平共处。</p>
+          <span class="go">打开化学实验室
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+          </span>
+        </a>
+      </section>
+    </main>
+
+    <footer>
+      <span class="footer-mark">SeekYore · Interactive Lab</span>
+      <span>纯前端互动页面 · 打开即用</span>
+    </footer>
+  </div>
+</body>
+</html>
